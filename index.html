@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W3RDANT</title>
+<meta name="theme-color" content="#292929" id="tc">
+<style>
+:root{--bg:#292929;--rose:#c88e9b;--ink:#f6f1f2;--soft:rgba(246,241,242,.66);--hair:rgba(246,241,242,.18)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);transition:background .4s}
+body{
+  position:relative;min-height:100dvh;display:grid;place-items:center;overflow-x:hidden;color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+}
+.word{
+  position:fixed;left:50%;top:50%;z-index:0;
+  transform:translate(calc(-50% + var(--dx,0px)),-50%);transition:transform .5s cubic-bezier(.2,.7,.2,1),color .4s;
+  font-size:min(22vw,50vh);line-height:.8;font-weight:800;letter-spacing:-.055em;
+  color:var(--rose);white-space:nowrap;user-select:none;pointer-events:none;
+}
+.word i{font-style:normal}
+
+.strip{
+  position:relative;z-index:1;width:min(940px,100%);overflow:hidden;border-radius:22px;
+  background:color-mix(in srgb,var(--bg) 42%,transparent);
+  border:1px solid var(--hair);
+  backdrop-filter:blur(22px) saturate(120%);-webkit-backdrop-filter:blur(22px) saturate(120%);
+  box-shadow:0 20px 50px rgba(0,0,0,.3);transition:background .4s;
+}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);margin:0 -1px -1px 0}
+.cells > *{
+  display:flex;flex-direction:column;gap:3px;padding:16px 20px;color:var(--ink);text-decoration:none;text-align:left;
+  background:none;border:0;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  font:inherit;cursor:pointer;transition:background .2s,color .2s;min-width:0;
+}
+.cells b{font-size:17px;font-weight:700}
+.cells span{font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:color .2s}
+.cells > *:hover,.cells > *:focus-visible{background:var(--bg);color:var(--rose);outline:none}
+.cells > *:hover span,.cells > *:focus-visible span{color:color-mix(in srgb,var(--rose) 75%,transparent)}
+
+.themes{position:fixed;z-index:2;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:8px}
+.themes button{width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  box-shadow:0 0 0 1.5px rgba(246,241,242,.35);transition:box-shadow .2s,transform .2s}
+.themes button:hover{transform:scale(1.15)}
+.themes button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.themes button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tag{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:1;font-size:14px;color:var(--soft)}
+
+@media(max-width:700px){
+  .word{font-size:50vw;line-height:.82;text-align:center}
+  .word i{display:block}
+  .cells{grid-template-columns:1fr 1fr}
+  .cells > *{padding:13px 16px}
+  .cells > *:last-child:nth-child(odd){grid-column:span 2}
+  .tag{display:none}
+}
+@media(prefers-reduced-motion:reduce){.word,.cells > *,html,.strip{transition:none}}
+</style>
+</head>
+<body>
+<div class="word" id="word" aria-hidden="true"><i>W3</i><i>RD</i><i>ANT</i></div>
+<h1 hidden>W3RDANT</h1>
+
+<div class="themes" id="themes" role="group" aria-label="Цвета"></div>
+<main class="strip"><div class="cells" id="cells"></div></main>
+<p class="tag">w3rdant</p>
+
+<script>
+/* ===== ЦВЕТА: bg — фон, acc — акцент. Свой набор: добавь строку сюда. ===== */
+var THEMES=[
+  {n:'Роза',bg:'#292929',acc:'#c88e9b'},
+  {n:'Мята',bg:'#232b29',acc:'#8fc9b4'},
+  {n:'Лаванда',bg:'#262330',acc:'#a99bd4'},
+  {n:'Янтарь',bg:'#2a2622',acc:'#d8a868'},
+  {n:'Лёд',bg:'#222831',acc:'#8db6d6'},
+  {n:'Коралл',bg:'#2b2424',acc:'#e07a6f'}
+];
+var DEFAULT_THEME=0; /* номер темы по умолчанию (0 — Роза) */
+
+/* ===== ССЫЛКИ ===== */
+var LINKS=[
+  {name:'Telegram',handle:'канал buldic',url:'https://t.me/buldic'},
+  {name:'Личка Telegram',handle:'w3rdant',url:'https://t.me/w3rdant'},
+  {name:'SoundCloud',handle:'fyndukk',url:'https://soundcloud.com/fyndukk'},
+  {name:'TikTok',handle:'rudycoop3r.aep',url:'https://www.tiktok.com/@rudycoop3r.aep'},
+  {name:'YouTube',handle:'w3rdant',url:'https://www.youtube.com/@w3rdant'},
+  {name:'Twitch',handle:'w3rdant',url:'https://www.twitch.tv/w3rdant'},
+  {name:'GitHub',handle:'w3rdant',url:'https://github.com/w3rdant'},
+  {name:'Discord',handle:'w3rdant',copy:'w3rdant'},
+  {name:'Roblox',handle:'rails_987',url:'https://www.roblox.com/user.aspx?username=rails_987'}
+];
+
+var cells=document.getElementById('cells');
+LINKS.forEach(function(l){
+  var el;
+  if(l.url){
+    el=document.createElement('a');el.href=l.url;el.target='_blank';el.rel='noopener';
+    el.innerHTML='<b>'+l.name+'</b><span>'+l.handle+'</span>';
+  }else{
+    el=document.createElement('button');el.type='button';
+    el.innerHTML='<b>'+l.name+'</b><span>'+l.handle+' (нажми — скопировать)</span>';
+    el.addEventListener('click',function(){
+      var s=el.querySelector('span'),old=s.textContent;
+      function done(){s.textContent='скопировано';setTimeout(function(){s.textContent=old},1400)}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(l.copy).then(done,done)}
+      else{var t=document.createElement('textarea');t.value=l.copy;document.body.appendChild(t);t.select();
+        try{document.execCommand('copy')}catch(e){}document.body.removeChild(t);done()}
+    });
+  }
+  cells.appendChild(el);
+});
+
+/* ===== переключатель цветов ===== */
+var box=document.getElementById('themes'),btns=[];
+function apply(i){
+  var t=THEMES[i],r=document.documentElement.style;
+  r.setProperty('--bg',t.bg);r.setProperty('--rose',t.acc);
+  document.getElementById('tc').content=t.bg;
+  btns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i)});
+  try{localStorage.setItem('w3-theme',i)}catch(e){}
+}
+THEMES.forEach(function(t,i){
+  var b=document.createElement('button');b.type='button';b.title=t.n;b.setAttribute('aria-label',t.n);
+  b.style.background='linear-gradient(135deg,'+t.bg+' 50%,'+t.acc+' 50%)';
+  b.addEventListener('click',function(){apply(i)});
+  box.appendChild(b);btns.push(b);
+});
+var saved=DEFAULT_THEME;
+try{var s=parseInt(localStorage.getItem('w3-theme'),10);if(s>=0&&s<THEMES.length)saved=s}catch(e){}
+apply(saved);
+
+/* слово слегка уезжает за мышкой */
+var w=document.getElementById('word');
+addEventListener('pointermove',function(e){
+  if(e.pointerType!=='mouse')return;
+  w.style.setProperty('--dx',((e.clientX/innerWidth-.5)*-5)+'vw');
+});
+</script>
+</body>
+</html>
